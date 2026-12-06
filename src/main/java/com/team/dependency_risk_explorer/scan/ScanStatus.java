@@ -1,6 +1,6 @@
 package com.team.dependency_risk_explorer.scan;
 
-public enum scanStatus {
+public enum ScanStatus {
     RUNNING,
     COMPLETE,
     PARTIAL,

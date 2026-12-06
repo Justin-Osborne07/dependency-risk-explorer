@@ -2,7 +2,7 @@ package com.team.dependency_risk_explorer.scan;
 
 import java.time.Instant;
 
-public class scan {
+public class Scan {
 
     private Long id;
     private Long snapshotId;
