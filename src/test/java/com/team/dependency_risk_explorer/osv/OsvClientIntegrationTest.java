@@ -1,17 +1,25 @@
-
 package com.team.dependency_risk_explorer.osv;
 
 import com.team.dependency_risk_explorer.graph.PackageCoordinate;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class OsvClientIntegrationTest {
 
     @Test
+    @EnabledIfSystemProperty(
+            named = "osv.live",
+            matches = "true"
+    )
     void queriesRealOsvApi() {
 
-        OsvClient client = new OsvClient();
+        OsvClient client = new OsvClient(
+                "https://api.osv.dev",
+                "5s",
+                "10s"
+        );
 
         PackageCoordinate coordinate =
                 new PackageCoordinate(
@@ -20,16 +28,22 @@ class OsvClientIntegrationTest {
                         "2.14.1"
                 );
 
-        OsvResponse response = client.query(coordinate);
+        OsvClient.LookupResult result =
+                client.query(coordinate);
 
-        assertNotNull(response);
-        assertNotNull(response.vulns());
-        assertFalse(response.vulns().isEmpty());
+        assertTrue(
+                result.success(),
+                result.errorMessage()
+        );
 
-        System.out.println("Vulnerabilities found:");
+        assertFalse(result.vulnerabilities().isEmpty());
 
-        for (OsvResponse.Vulnerability vuln : response.vulns()) {
-            System.out.println(vuln.id() + ": " + vuln.summary());
+        for (OsvResponse.Vulnerability vuln
+                : result.vulnerabilities()) {
+
+            System.out.println(
+                    vuln.id() + ": " + vuln.summary()
+            );
         }
     }
 }
