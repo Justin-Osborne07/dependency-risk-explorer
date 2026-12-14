@@ -1,39 +1,102 @@
 package com.team.dependency_risk_explorer.scan;
 
+import jakarta.persistence.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+@Table(
+        name = "findings",
+        uniqueConstraints = @UniqueConstraint(
+                columnNames = {
+                        "scan_id",
+                        "ecosystem",
+                        "package_name",
+                        "version",
+                        "advisory_id"
+                }
+        )
+)
 public class Finding {
 
-    // Unique ID of the finding
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // ID of the scan that discovered this vulnerability
+    @Column(name = "scan_id", nullable = false)
     private Long scanId;
 
-    // Information about the affected dependency
+    @Column(nullable = false)
     private String ecosystem;
+
+    @Column(name = "package_name", nullable = false)
     private String packageName;
+
+    @Column(nullable = false)
     private String version;
 
-    // Information about the vulnerability
-    private String vulnerabilityId;
+    @Column(name = "advisory_id", nullable = false)
+    private String advisoryId;
+
+    @Column(columnDefinition = "TEXT")
     private String summary;
 
-    // Default constructor
+    @ElementCollection
+    @CollectionTable(
+            name = "finding_references",
+            joinColumns = @JoinColumn(name = "finding_id")
+    )
+    @Column(name = "reference_url", columnDefinition = "TEXT")
+    private List<String> references = new ArrayList<>();
+
     public Finding() {
     }
 
-    // Creates a finding for a discovered vulnerability
     public Finding(Long scanId, String ecosystem,
                    String packageName, String version,
-                   String vulnerabilityId, String summary) {
+                   String advisoryId, String summary,
+                   List<String> references) {
 
         this.scanId = scanId;
         this.ecosystem = ecosystem;
         this.packageName = packageName;
         this.version = version;
-        this.vulnerabilityId = vulnerabilityId;
+        this.advisoryId = advisoryId;
         this.summary = summary;
+        this.references = references == null
+                ? new ArrayList<>()
+                : new ArrayList<>(references);
     }
 
-    // Getters and setters
+    public Long getId() {
+        return id;
+    }
 
+    public Long getScanId() {
+        return scanId;
+    }
+
+    public String getEcosystem() {
+        return ecosystem;
+    }
+
+    public String getPackageName() {
+        return packageName;
+    }
+
+    public String getVersion() {
+        return version;
+    }
+
+    public String getAdvisoryId() {
+        return advisoryId;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public List<String> getReferences() {
+        return new ArrayList<>(references);
+    }
 }
